@@ -7,11 +7,6 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const SHA256 = /^[a-f0-9]{64}$/i;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const REPOSITORY_URL = "https://github.com/loveawayss/JustReleases";
-const SIGNATURE_KEY_ID = "justprivate-app-update-prod-2026-q3-v2";
-const SIGNATURE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
-MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEU6II+HT9VKtv6p33BjMgqF6zqoR7
-NR+DMZVVNltkG3YcW5RPfAl1xemgNRHaLUnVhQgU55z425U2QiagQHqhlw==
------END PUBLIC KEY-----`;
 const HUB_UPDATE_KEY = createPublicKey({ format: "jwk", key: {
   kty: "OKP", crv: "Ed25519", x: "w3GpXs-EpzBlAV51R7INreB8_loWo-AxBu6AoCOFM6s",
 } });
@@ -25,29 +20,6 @@ const PRODUCTS = Object.freeze({
     },
     artifacts(version) {
       return [{ fileName: "JustHUBInstaller.exe" }];
-    },
-  },
-  justcleaner: {
-    name: "Memory Reduct",
-    manifest: "products/justcleaner.json",
-    tag(version) {
-      return `justcleaner-v${version}`;
-    },
-    artifacts(version) {
-      return [{ fileName: "JustCleanerInstaller.exe" }];
-    },
-  },
-  justprivate: {
-    name: "JustPrivate",
-    manifest: "products/justprivate.json",
-    tag(version) {
-      return `justprivate-v${version}`;
-    },
-    artifacts(version) {
-      return [
-        { fileName: "JustPrivateInstaller.exe" },
-        { fileName: `JustPrivate-update-${version}-full.zip` },
-      ];
     },
   },
   justfree: {
@@ -64,12 +36,10 @@ const PRODUCTS = Object.freeze({
 
 const PRODUCT_FILES = new Set([
   ...Object.values(PRODUCTS).map(({ manifest }) => manifest),
-  ...["justcleaner", "justprivate", "justfree"].map((id) => `products/${id}.json.sig`),
-  "products/justprivate-update-manifest.json",
-  "products/justprivate-update-manifest.sig",
+  "products/justfree.json.sig",
 ]);
 
-const SIGNED_PRODUCTS = ["justcleaner", "justprivate", "justfree"];
+const SIGNED_PRODUCTS = ["justfree"];
 const PRODUCT_SIGNATURE_PREFIX = Buffer.from("justhub-product-manifest-v1\n");
 
 export function verifyProductSignature(body, encodedSignature) {
@@ -341,145 +311,6 @@ function validateSignedHubUpdateInfo(updateInfo, signedInfo, hub) {
   "update_info: cryptographic verification failed");
 }
 
-function validatePrivateUpdate(manifest, signature, product) {
-  requireExactKeys(
-    manifest,
-    [
-      "product",
-      "channel",
-      "latestVersion",
-      "minimumSupportedVersion",
-      "mandatory",
-      "assetName",
-      "downloadUrl",
-      "sha256",
-      "releaseNotesUrl",
-      "publishedAt",
-      "rollout",
-    ],
-    "JustPrivate update manifest",
-  );
-  requireValue(
-    manifest.product === "JustPrivate",
-    "JustPrivate update: product mismatch",
-  );
-  requireValue(
-    manifest.channel === "stable",
-    "JustPrivate update: channel mismatch",
-  );
-  requireSemver(manifest.latestVersion, "JustPrivate update.latestVersion");
-  requireSemver(
-    manifest.minimumSupportedVersion,
-    "JustPrivate update.minimumSupportedVersion",
-  );
-  requireValue(
-    compareSemver(manifest.minimumSupportedVersion, manifest.latestVersion) <=
-      0,
-    "JustPrivate update: minimum version exceeds latest version",
-  );
-  requireValue(
-    manifest.latestVersion === product.version,
-    "JustPrivate update: version mismatch",
-  );
-  requireValue(
-    manifest.mandatory === true,
-    "JustPrivate update: mandatory policy required",
-  );
-  requireValue(
-    typeof manifest.publishedAt === "string" &&
-      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(manifest.publishedAt) &&
-      Number.isFinite(Date.parse(manifest.publishedAt)),
-    "JustPrivate update: publishedAt must use UTC whole seconds",
-  );
-  requireExactKeys(manifest.rollout, ["percentage"], "JustPrivate rollout");
-  requireValue(
-    Number.isInteger(manifest.rollout.percentage) &&
-      manifest.rollout.percentage >= 0 &&
-      manifest.rollout.percentage <= 100,
-    "JustPrivate update: invalid rollout",
-  );
-
-  const artifact = product.artifacts[1];
-  requireValue(
-    manifest.assetName === artifact.fileName,
-    "JustPrivate update: asset mismatch",
-  );
-  requireValue(
-    manifest.downloadUrl === artifact.downloadUrl,
-    "JustPrivate update: URL mismatch",
-  );
-  requireValue(
-    manifest.sha256 === artifact.sha256,
-    "JustPrivate update: SHA-256 mismatch",
-  );
-  requireValue(
-    manifest.releaseNotesUrl === product.releaseUrl,
-    "JustPrivate update: release URL mismatch",
-  );
-
-  requireExactKeys(
-    signature,
-    [
-      "signatureAlgorithm",
-      "signatureKeyId",
-      "signature",
-      "canonicalSha256",
-      "signedAt",
-    ],
-    "JustPrivate signature",
-  );
-  requireValue(
-    signature.signatureAlgorithm === "ECDSA_P256_SHA256",
-    "JustPrivate signature: unsupported algorithm",
-  );
-  requireValue(
-    signature.signatureKeyId === SIGNATURE_KEY_ID,
-    "JustPrivate signature: untrusted key id",
-  );
-  requireValue(
-    typeof signature.signature === "string" &&
-      /^[A-Za-z0-9+/]+={0,2}$/.test(signature.signature) &&
-      Buffer.from(signature.signature, "base64").length === 64,
-    "JustPrivate signature: invalid encoding",
-  );
-  requireSha256(
-    signature.canonicalSha256,
-    "JustPrivate signature.canonicalSha256",
-  );
-  requireDate(signature.signedAt, "JustPrivate signature.signedAt");
-
-  const canonicalJson = JSON.stringify({
-    assetName: manifest.assetName,
-    channel: manifest.channel,
-    downloadUrl: manifest.downloadUrl,
-    latestVersion: manifest.latestVersion,
-    minimumSupportedVersion: manifest.minimumSupportedVersion,
-    mandatory: manifest.mandatory,
-    product: manifest.product,
-    publishedAt: manifest.publishedAt.replace(/Z$/, ".0000000+00:00"),
-    releaseNotesUrl: manifest.releaseNotesUrl,
-    rollout: { percentage: manifest.rollout.percentage },
-    sha256: manifest.sha256,
-  }).replaceAll("+", "\\u002B");
-  const canonicalManifest = Buffer.from(canonicalJson);
-  const canonicalSha256 = createHash("sha256")
-    .update(canonicalManifest)
-    .digest("hex");
-  requireValue(
-    signature.canonicalSha256.toLowerCase() === canonicalSha256,
-    "JustPrivate signature: canonical SHA-256 mismatch",
-  );
-  requireValue(
-    verify(
-      "sha256",
-      canonicalManifest,
-      { key: SIGNATURE_PUBLIC_KEY, dsaEncoding: "ieee-p1363" },
-      Buffer.from(signature.signature, "base64"),
-    ),
-    "JustPrivate signature: cryptographic verification failed",
-  );
-}
-
 export function validateDocuments(documents) {
   validateCatalog(documents.catalog);
   for (const id of Object.keys(PRODUCTS)) {
@@ -487,11 +318,6 @@ export function validateDocuments(documents) {
   }
   validateHubUpdateInfo(documents.updateInfo, documents.products.justhub);
   validateSignedHubUpdateInfo(documents.updateInfo, documents.signedUpdateInfo, documents.products.justhub);
-  validatePrivateUpdate(
-    documents.privateUpdateManifest,
-    documents.privateUpdateSignature,
-    documents.products.justprivate,
-  );
 }
 
 function readJson(root, relativePath) {
@@ -508,14 +334,6 @@ export function loadDocuments(root) {
         id,
         readJson(root, manifest),
       ]),
-    ),
-    privateUpdateManifest: readJson(
-      root,
-      "products/justprivate-update-manifest.json",
-    ),
-    privateUpdateSignature: readJson(
-      root,
-      "products/justprivate-update-manifest.sig",
     ),
   };
 }

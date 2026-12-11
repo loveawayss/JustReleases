@@ -13,22 +13,6 @@
       ]
     },
     {
-      "id": "justcleaner",
-      "name": "Memory Reduct",
-      "manifest": "products/justcleaner.json",
-      "channels": [
-        "stable"
-      ]
-    },
-    {
-      "id": "justprivate",
-      "name": "JustPrivate",
-      "manifest": "products/justprivate.json",
-      "channels": [
-        "stable"
-      ]
-    },
-    {
       "id": "justfree",
       "name": "Just Free Tweaks",
       "manifest": "products/justfree.json",

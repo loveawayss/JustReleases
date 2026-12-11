@@ -2,8 +2,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 
 const [privateKeyPath, id] = process.argv.slice(2);
-if (!privateKeyPath || !["justcleaner", "justprivate", "justfree"].includes(id)) {
-  throw new Error("Usage: node scripts/sign-product-manifest.mjs <private-key> <justcleaner|justprivate|justfree>");
+if (!privateKeyPath || !["justfree"].includes(id)) {
+  throw new Error("Usage: node scripts/sign-product-manifest.mjs <private-key> <justfree>");
 }
 const key = crypto.createPrivateKey(fs.readFileSync(privateKeyPath));
 if (crypto.createPublicKey(key).export({ format: "jwk" }).x !== "w3GpXs-EpzBlAV51R7INreB8_loWo-AxBu6AoCOFM6s") {

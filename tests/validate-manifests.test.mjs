@@ -31,8 +31,8 @@ test("Just HUB may omit release notes but not contain blank entries", () => {
 });
 
 test("product signatures reject altered manifest bytes and signatures", () => {
-  const body = fs.readFileSync(new URL("../products/justprivate.json", import.meta.url), "utf8");
-  const signature = fs.readFileSync(new URL("../products/justprivate.json.sig", import.meta.url), "utf8");
+  const body = fs.readFileSync(new URL("../products/justfree.json", import.meta.url), "utf8");
+  const signature = fs.readFileSync(new URL("../products/justfree.json.sig", import.meta.url), "utf8");
   assert.doesNotThrow(() => verifyProductSignature(body, signature));
   assert.throws(() => verifyProductSignature(`${body}\n`, signature),
     /cryptographic verification failed/);
@@ -60,7 +60,7 @@ test("rejects an unsupported schema", () => {
 
 test("rejects SemVer with leading zeroes", () => {
   const documents = validDocuments();
-  documents.products.justcleaner.version = "01.1.0";
+  documents.products.justfree.version = "01.0.3";
   assert.throws(() => validateDocuments(documents), /invalid SemVer/);
 });
 
@@ -78,18 +78,18 @@ test("rejects a deceptive download host", () => {
 test("rejects a release path that is not bound to the version", () => {
   const documents = validDocuments();
   const invalid =
-    documents.products.justcleaner.artifacts[0].downloadUrl.replace(
-      `justcleaner-v${documents.products.justcleaner.version}`,
-      "justcleaner-v9.9.9",
+    documents.products.justfree.artifacts[0].downloadUrl.replace(
+      `justfree-v${documents.products.justfree.version}`,
+      "justfree-v9.9.9",
     );
-  documents.products.justcleaner.artifacts[0].downloadUrl = invalid;
+  documents.products.justfree.artifacts[0].downloadUrl = invalid;
   assert.throws(() => validateDocuments(documents), /download path mismatch/);
 });
 
 test("rejects encoded release paths", () => {
   const documents = validDocuments();
-  documents.products.justcleaner.releaseUrl =
-    "https://github.com/loveawayss/JustReleases/releases/tag%2Fjustcleaner-v1.1.0";
+  documents.products.justfree.releaseUrl =
+    "https://github.com/loveawayss/JustReleases/releases/tag%2Fjustfree-v1.0.3";
   assert.throws(() => validateDocuments(documents), /release path mismatch/);
 });
 
@@ -130,39 +130,4 @@ test("rejects mismatched signed and legacy Just HUB manifests", () => {
   const documents = validDocuments();
   documents.signedUpdateInfo.notes = ["different notes"];
   assert.throws(() => validateDocuments(documents), /notes mismatch/);
-});
-
-test("rejects an invalid detached signature", () => {
-  const documents = validDocuments();
-  documents.privateUpdateSignature.signature = "AAAA";
-  assert.throws(() => validateDocuments(documents), /invalid encoding/);
-});
-
-test("rejects a cryptographically invalid signature", () => {
-  const documents = validDocuments();
-  const signature = Buffer.from(
-    documents.privateUpdateSignature.signature,
-    "base64",
-  );
-  signature[0] ^= 1;
-  documents.privateUpdateSignature.signature = signature.toString("base64");
-  assert.throws(
-    () => validateDocuments(documents),
-    /cryptographic verification failed/,
-  );
-});
-
-test("rejects an untrusted signature key", () => {
-  const documents = validDocuments();
-  documents.privateUpdateSignature.signatureKeyId = "untrusted-key";
-  assert.throws(() => validateDocuments(documents), /untrusted key id/);
-});
-
-test("rejects a minimum version newer than the release", () => {
-  const documents = validDocuments();
-  documents.privateUpdateManifest.minimumSupportedVersion = "99.0.0";
-  assert.throws(
-    () => validateDocuments(documents),
-    /minimum version exceeds latest version/,
-  );
 });
