@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "just-releases",
+  "repository": "https://github.com/loveawayss/JustReleases",
+  "updatedAt": "2026-10-04T04:22:21.026Z",
+  "products": [
+    {
+      "id": "justhub",
+      "name": "Just HUB",
+      "manifest": "products/justhub.json",
+      "channels": [
+        "stable"
+      ]
+    },
+    {
+      "id": "justfree",
+      "name": "Just Free Tweaks",
+      "manifest": "products/justfree.json",
+      "channels": [
+        "stable"
+      ]
+    }
+  ]
+}
