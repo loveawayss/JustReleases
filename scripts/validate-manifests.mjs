@@ -8,7 +8,7 @@ const SHA256 = /^[a-f0-9]{64}$/i;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const REPOSITORY_URL = "https://github.com/loveawayss/JustReleases";
 const HUB_UPDATE_KEY = createPublicKey({ format: "jwk", key: {
-  kty: "OKP", crv: "Ed25519", x: "w3GpXs-EpzBlAV51R7INreB8_loWo-AxBu6AoCOFM6s",
+  kty: "OKP", crv: "Ed25519", x: "Xyea3hxf5-_dE_jYNdwWRKuvTFhgbtA_wymrZmQJNEk",
 } });
 
 const PRODUCTS = Object.freeze({
