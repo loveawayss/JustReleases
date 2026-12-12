@@ -6,7 +6,7 @@ if (!privateKeyPath || !["justfree"].includes(id)) {
   throw new Error("Usage: node scripts/sign-product-manifest.mjs <private-key> <justfree>");
 }
 const key = crypto.createPrivateKey(fs.readFileSync(privateKeyPath));
-if (crypto.createPublicKey(key).export({ format: "jwk" }).x !== "w3GpXs-EpzBlAV51R7INreB8_loWo-AxBu6AoCOFM6s") {
+if (crypto.createPublicKey(key).export({ format: "jwk" }).x !== "Xyea3hxf5-_dE_jYNdwWRKuvTFhgbtA_wymrZmQJNEk") {
   throw new Error("Wrong Just HUB signing key.");
 }
 const path = new URL(`../products/${id}.json`, import.meta.url);
