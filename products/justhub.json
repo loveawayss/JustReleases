@@ -2,9 +2,9 @@
     "schemaVersion":  1,
     "id":  "justhub",
     "name":  "Just HUB",
-    "version":  "0.1.129",
+    "version":  "0.1.130",
     "channel":  "stable",
-    "releaseUrl":  "https://github.com/loveawayss/JustReleases/releases/tag/justhub-v0.1.129",
+    "releaseUrl":  "https://github.com/loveawayss/JustReleases/releases/tag/justhub-v0.1.130",
     "notes":  [
 
               ],
@@ -13,8 +13,8 @@
                           "platform":  "windows",
                           "architecture":  "x64",
                           "fileName":  "JustHUBInstaller.exe",
-                          "downloadUrl":  "https://github.com/loveawayss/JustReleases/releases/download/justhub-v0.1.129/JustHUBInstaller.exe",
-                          "sha256":  "cd1e3b30bfe2791812c5da41521e2c9cddecd8b09542beb639ba11434a0ce3c0"
+                          "downloadUrl":  "https://github.com/loveawayss/JustReleases/releases/download/justhub-v0.1.130/JustHUBInstaller.exe",
+                          "sha256":  "710743aa2098db895f81f7d299eb9208680a7a5361cfc24b6f539fcbda61af7a"
                       }
                   ]
 }
